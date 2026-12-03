@@ -12,7 +12,6 @@ mongodb-mcp-server needs a driver that no longer speaks to MongoDB 3.x, and it c
 
 ## Features
 
-- Tested against MongoDB 3.2, 3.4, 3.6, 4.0, 4.2 and 4.4
 - Read-only by construction: no write calls, a command allowlist, and `maxTimeMS` on every command
 - Reads from secondaries when there are any
 - Server-side JavaScript (`$where`, `$function`, `$accumulator`) and `$expr` rejected

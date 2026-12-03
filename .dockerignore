@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+bin
+*.test
+*.out
+coverage.*
+.env
+dist

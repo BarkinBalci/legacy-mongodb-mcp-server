@@ -4,7 +4,7 @@ Design decisions behind legacy-mongodb-mcp-server, and why. For the tools, see [
 
 ## Scope
 
-- The server serves MongoDB 3.2 to 4.4, the versions mongodb-mcp-server can't reach. Later versions may work, but mongodb-mcp-server is the better choice for them.
+- The server serves MongoDB 3.2 to 4.4, the versions mongodb-mcp-server can't reach. Later versions aren't supported; use mongodb-mcp-server for them.
 - It is read-only. It has no write tools, not even behind a flag, and no tool runs a pipeline or JavaScript that a caller supplies.
 - It mirrors mongodb-mcp-server, so a client or prompt written for upstream works unchanged, and so the code has one outside reference to follow.
 

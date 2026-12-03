@@ -78,7 +78,7 @@ As a Kubernetes sidecar, it can keep the default `127.0.0.1` binding. See [deplo
 - No `aggregate`, `export`, `mongodb-logs` or connection management tools.
 - One connection, set at startup. `connectionId` is accepted and ignored.
 - Text output only, without `structuredContent`.
-- MongoDB 5.0 and later may work but aren't tested. Use mongodb-mcp-server for them.
+- MongoDB 5.0 and later aren't supported. Use mongodb-mcp-server for them.
 
 ## Configuration
 

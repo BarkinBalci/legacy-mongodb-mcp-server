@@ -74,6 +74,7 @@ changelog:
     exclude:
       - '^(test|ci|chore|build)(\([^)]+\))?!?: '
       - '^Merge (pull request|branch) '
+      - '^Initial commit$'
 
 dockers_v2:
   - id: legacy-mongodb-mcp-server

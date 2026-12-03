@@ -1,0 +1,12 @@
+/bin/
+/legacy-mongodb-mcp-server
+*.test
+*.out
+coverage.*
+.env
+.DS_Store
+.idea/
+.vscode/
+.claude/
+.task/
+/dist/

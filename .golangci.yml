@@ -1,0 +1,58 @@
+version: "2"
+
+run:
+  build-tags: [integration] # lint the integration tests too
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - errorlint
+    - forbidigo
+    - gosec
+    - misspell
+    - nilerr
+    - noctx
+    - revive
+    - unparam
+    - usestdlibvars
+  settings:
+    forbidigo:
+      # The server never writes and never runs server-side code (AGENTS.md).
+      forbid:
+        - pattern: ^.*\.(InsertOne|InsertMany|UpdateOne|UpdateMany|UpdateByID|ReplaceOne|DeleteOne|DeleteMany|BulkWrite|FindOneAndDelete|FindOneAndReplace|FindOneAndUpdate|Drop|CreateCollection|CreateView|Indexes|Watch|StartSession|UseSession\w*)$
+          msg: write or session method; the server is read-only
+        - pattern: ^.*\.(RunCommand|RunCommandCursor|Aggregate)$
+          msg: run commands through tools.MongoDB.Command or Cursor, which apply the allowlist and maxTimeMS
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: error-strings
+        - name: error-return
+        - name: receiver-naming
+        - name: unused-parameter
+    misspell:
+      locale: US
+  exclusions:
+    rules:
+      - path: ^test/
+        linters: [forbidigo, gosec, noctx]
+      - path: ^internal/tools/mongodb\.go$
+        text: RunCommand
+        linters: [forbidigo]
+      - path: ^internal/tools/metadata/collection_schema\.go$
+        text: Aggregate
+        linters: [forbidigo]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes: [github.com/BarkinBalci/legacy-mongodb-mcp-server]

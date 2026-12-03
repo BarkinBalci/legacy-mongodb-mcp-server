@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+#
+# Run by .github/workflows/release.yml. Validate with
+#   go run github.com/goreleaser/goreleaser/v2@<version> check
+# using the GoReleaser version set in that workflow.
+version: 2
+
+project_name: legacy-mongodb-mcp-server
+
+builds:
+  - id: legacy-mongodb-mcp-server
+    main: ./cmd/legacy-mongodb-mcp-server
+    binary: legacy-mongodb-mcp-server
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    # Reproducible builds.
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: legacy-mongodb-mcp-server
+    ids: [legacy-mongodb-mcp-server]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    # Reproducible archives.
+    builds_info:
+      owner: root
+      group: root
+      mode: 0755
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: LICENSE
+        info: &fileinfo
+          owner: root
+          group: root
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: README.md
+        info: *fileinfo
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: git
+  sort: asc
+  # Groups commits by their Conventional Commits prefix (see CONTRIBUTING.md).
+  # The regexps match the commit subject only, so they anchor at its start.
+  groups:
+    - title: Features
+      regexp: '^feat(\([^)]+\))?!?: '
+      order: 0
+    - title: Bug fixes
+      regexp: '^fix(\([^)]+\))?!?: '
+      order: 1
+    - title: Performance
+      regexp: '^perf(\([^)]+\))?!?: '
+      order: 2
+    - title: Documentation
+      regexp: '^docs(\([^)]+\))?!?: '
+      order: 3
+    - title: Other
+      order: 999
+  filters:
+    exclude:
+      - '^(test|ci|chore|build)(\([^)]+\))?!?: '
+      - '^Merge (pull request|branch) '
+      - '^Initial commit$'
+
+dockers_v2:
+  - id: legacy-mongodb-mcp-server
+    ids: [legacy-mongodb-mcp-server]
+    dockerfile: Dockerfile
+    images:
+      - ghcr.io/barkinbalci/legacy-mongodb-mcp-server
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}{{ .Major }}.{{ .Minor }}{{ end }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: legacy-mongodb-mcp-server
+      org.opencontainers.image.description: Read-only MCP server for MongoDB 3.2 to 4.4
+      org.opencontainers.image.source: https://github.com/BarkinBalci/legacy-mongodb-mcp-server
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .CommitDate }}"
+    # GHCR reads the package description and repository link from the index.
+    annotations:
+      org.opencontainers.image.description: Read-only MCP server for MongoDB 3.2 to 4.4
+      org.opencontainers.image.source: https://github.com/BarkinBalci/legacy-mongodb-mcp-server
+      org.opencontainers.image.licenses: MIT
+
+release:
+  github:
+    owner: BarkinBalci
+    name: legacy-mongodb-mcp-server
+  prerelease: auto

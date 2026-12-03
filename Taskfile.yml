@@ -1,0 +1,67 @@
+# legacy-mongodb-mcp-server developer tasks. Tool versions are set in tools/go.mod.
+version: '3'
+
+vars:
+  TOOL: go tool -modfile=tools/go.mod
+  # Stamped into main.version. Override it with: task build VERSION=x
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+
+tasks:
+  default:
+    desc: List tasks
+    silent: true
+    cmd: '{{.TASK_EXE}} --list'
+
+  lint:
+    desc: Run go vet and golangci-lint
+    cmds:
+      - go vet -tags integration ./...
+      - '{{.TOOL}} golangci-lint run'
+
+  test:
+    desc: Run the unit tests with the race detector
+    cmd: go test -race ./...
+
+  test-integration:
+    desc: Run the integration tests against every MongoDB version (needs Docker)
+    cmd: go test -tags integration -count=1 -timeout 20m ./test/...
+
+  run:
+    desc: Serve streamable HTTP on 127.0.0.1:3000 (set MDB_MCP_CONNECTION_STRING)
+    env:
+      MDB_MCP_TRANSPORT: http
+    cmd: go run ./cmd/legacy-mongodb-mcp-server
+
+  build:
+    desc: Build the static binary into bin/
+    vars:
+      LDFLAGS: -s -w -X main.version={{.VERSION}}
+    env:
+      CGO_ENABLED: '0'
+    cmd: go build -trimpath -ldflags '{{.LDFLAGS}}' -o bin/legacy-mongodb-mcp-server ./cmd/legacy-mongodb-mcp-server
+
+  docker:
+    desc: Build the local image legacy-mongodb-mcp-server:dev from source (Dockerfile.dev)
+    cmd: docker build -f Dockerfile.dev --build-arg VERSION={{.VERSION}} -t legacy-mongodb-mcp-server:dev .
+
+  tidy:
+    desc: Tidy go.mod and tools/go.mod
+    cmds:
+      - go mod tidy
+      - cd tools && go mod tidy
+
+  check-tidy:
+    desc: Fail if go mod tidy would change go.mod or tools/go.mod
+    cmds:
+      - go mod tidy -diff
+      - cd tools && go mod tidy -diff
+
+  check:
+    desc: Run every CI step locally
+    cmds:
+      - task: check-tidy
+      - task: lint
+      - task: test
+      - task: test-integration
+      - task: build
